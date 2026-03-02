@@ -1,0 +1,6 @@
+ariadne
+sqlalchemy
+aiosqlite
+python-dotenv
+starlette
+uvicorn

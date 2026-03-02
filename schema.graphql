@@ -1,0 +1,128 @@
+scalar DateTime
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+type Customer {
+  id: ID!
+  name: String!
+  email: String!
+  company: String
+  tickets: [Ticket!]!
+}
+
+type Agent {
+  id: ID!
+  name: String!
+  email: String!
+  team: String
+  availability: String
+  assignedTickets: [Ticket!]!
+  comments: [Comment!]!
+}
+
+type Category {
+  id: ID!
+  name: String!
+  description: String
+  tickets: [Ticket!]!
+}
+
+type Ticket {
+  id: ID!
+  subject: String!
+  description: String!
+  status: TicketStatus!
+  priority: Priority!
+  customerId: ID!
+  assignedTo: ID
+  createdAt: DateTime!
+  customer: Customer!
+  assignedAgent: Agent
+  comments: [Comment!]!
+  category: Category
+  attachments: [Attachment!]!
+}
+
+type Comment {
+  id: ID!
+  ticketId: ID!
+  authorId: ID!
+  content: String!
+  createdAt: DateTime!
+  isInternal: Boolean!
+  ticket: Ticket!
+  author: Agent!
+}
+
+type Attachment {
+  id: ID!
+  ticketId: ID!
+  filename: String!
+  fileUrl: String!
+  uploadedAt: DateTime!
+  ticket: Ticket!
+}
+
+input CreateTicketInput {
+  subject: String!
+  description: String!
+  priority: Priority!
+  customerId: ID!
+  categoryId: ID
+}
+
+input AddCommentInput {
+  ticketId: ID!
+  authorId: ID!
+  content: String!
+  isInternal: Boolean!
+}
+
+input AssignAgentInput {
+  ticketId: ID!
+  agentId: ID!
+}
+
+input UpdateTicketStatusInput {
+  ticketId: ID!
+  status: TicketStatus!
+}
+
+type TicketResult {
+  ticket: Ticket
+  errors: [String!]
+}
+
+type CommentResult {
+  comment: Comment
+  errors: [String!]
+}
+
+type Query {
+  ticket(id: ID!): Ticket
+  agent(id: ID!): Agent
+  customer(id: ID!): Customer
+  tickets(status: TicketStatus): [Ticket!]!
+  agents: [Agent!]!
+  customers: [Customer!]!
+  categories: [Category!]!
+}
+
+type Mutation {
+  createTicket(input: CreateTicketInput!): TicketResult!
+  addComment(input: AddCommentInput!): CommentResult!
+  assignAgent(input: AssignAgentInput!): TicketResult!
+  updateTicketStatus(input: UpdateTicketStatusInput!): TicketResult!
+}
